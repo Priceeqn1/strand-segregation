@@ -1,0 +1,235 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,placeins}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{fillbetween}
+\usepackage[round]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\Acal}{\mathcal{A}}
+\newcommand{\Jcal}{\mathcal{J}}
+
+\definecolor{cBlue}{HTML}{1B4F72}
+\definecolor{cRed}{HTML}{B03A2E}
+\definecolor{cGreen}{HTML}{1E8449}
+\definecolor{cOrange}{HTML}{CA6F1E}
+\definecolor{cPurple}{HTML}{6C3483}
+\definecolor{cGray}{HTML}{566573}
+
+\begin{document}
+\pagestyle{empty}
+\begin{center}
+\textbf{Figure 1. Moving repair away from sampling}\par\medskip
+\begin{tikzpicture}
+\begin{axis}[
+  name=shift,width=.43\linewidth,height=5.3cm,scale only axis=false,
+  xmin=0,xmax=20,ymin=0,ymax=2.45,
+  axis y line=none,axis x line*=bottom,xtick={0,5,10,15,20},
+  title={\textbf{A.} When repair acts},title style={font=\small},
+  xlabel={Time},label style={font=\small},tick label style={font=\footnotesize},
+  clip=false]
+\draw[black!12,line width=8pt] (axis cs:0,0.45)--(axis cs:20,0.45);
+\draw[black!12,line width=8pt] (axis cs:0,1.65)--(axis cs:20,1.65);
+\draw[cBlue,line width=8pt] (axis cs:15,1.65)--(axis cs:19,1.65);
+\draw[cOrange,line width=8pt] (axis cs:19,1.65)--(axis cs:20,1.65);
+\draw[cBlue,line width=8pt] (axis cs:15,0.45)--(axis cs:19,0.45);
+\draw[cOrange,line width=8pt] (axis cs:0,0.45)--(axis cs:1,0.45);
+\node[anchor=west,font=\footnotesize,inner sep=0pt] at (axis cs:0,2.06) {All repair at the end};
+\node[anchor=west,font=\footnotesize,inner sep=0pt] at (axis cs:0,.86) {One time unit moved to the start};
+\draw[->,thick,cOrange] (axis cs:19.5,1.5) .. controls (axis cs:16,1.02) and (axis cs:5,1.65) .. (axis cs:.5,1.12);
+\end{axis}
+\begin{axis}[
+  at={(shift.east)},anchor=west,xshift=1.75cm,
+  width=.50\linewidth,height=5.3cm,
+  xmin=0,xmax=5,ymin=15,ymax=52,xtick={0,1,2,3,4,5},ytick={20,30,40,50},
+  ymajorgrids,grid style={gray!24},axis lines*=left,
+  xlabel={Time moved to the start ($\delta$)},ylabel={Cells at sampling (\%)},
+  title={\textbf{B.} What the sample contains},title style={font=\small},
+  label style={font=\small},tick label style={font=\footnotesize}]
+\draw[gray,densely dotted] (axis cs:1,15)--(axis cs:1,52);
+\addplot[cBlue,very thick] table[x=delta,y=lesion] {data_fig1_transfer.dat};
+\addplot[cRed,very thick,dashed] table[x=delta,y=mutant] {data_fig1_transfer.dat};
+\addplot[only marks,cBlue,mark=*,mark size=2pt,restrict x to domain=.99:1.01] table[x=delta,y=lesion] {data_fig1_transfer.dat};
+\addplot[only marks,cRed,mark=square*,mark size=2pt,restrict x to domain=.99:1.01] table[x=delta,y=mutant] {data_fig1_transfer.dat};
+\node[font=\footnotesize,text=cBlue,anchor=west,fill=white,inner sep=1pt] at (axis cs:0.12,44.6) {Any lesion};
+\node[font=\footnotesize,text=cRed,anchor=east] at (axis cs:4.96,25.4) {Any mutation};
+\end{axis}
+\end{tikzpicture}
+\par\bigskip
+\textbf{Figure 2. Repair schedules for the leading objective}\par\medskip
+\begin{tikzpicture}
+\begin{axis}[
+    name=ax2a, width=0.44\textwidth, height=5.7cm,
+    xlabel={Time $t$}, ylabel={Repair rate $h(t)$},
+    xmin=0, xmax=20, ymin=0, ymax=0.43,
+    grid=major, grid style={dashed, gray!25},
+    title={\textbf{A.} Error-free repair ($\theta = 0$)}, title style={font=\small, yshift=1.05cm},
+    label style={font=\small}, tick label style={font=\footnotesize},
+    legend style={at={(0.5,1.04)}, anchor=south, legend columns=2, font=\scriptsize, fill=white, draw=gray!50, column sep=2pt, inner sep=2pt},
+]
+\addplot[cRed, very thick] table[x=t, y=h] {data_fig2_th0_driver.dat};
+\addlegendentry{Driver ($-0.10$)}
+\addplot[cGreen, very thick] table[x=t, y=h] {data_fig2_th0_neutral.dat};
+\addlegendentry{Neutral ($0$)}
+\addplot[cBlue, very thick] table[x=t, y=h] {data_fig2_th0_del.dat};
+\addlegendentry{Deleterious ($+0.10$)}
+\addplot[black, thin, densely dashed] table[x=t, y=h] {data_fig2_old_driver.dat};
+\addlegendentry{Instant-copy arcs}
+\addplot[black, thin, densely dashed, forget plot] table[x=t, y=h] {data_fig2_old_neutral.dat};
+\addplot[black, thin, densely dashed, forget plot] table[x=t, y=h] {data_fig2_old_del.dat};
+\end{axis}
+\begin{axis}[
+    at={(ax2a.east)}, anchor=west, xshift=1.85cm, width=0.44\textwidth, height=5.7cm,
+    xlabel={Time $t$}, ylabel={Repair rate $h(t)$},
+    xmin=0, xmax=20, ymin=0, ymax=0.43,
+    grid=major, grid style={dashed, gray!25},
+    title={\textbf{B.} Mutagenic repair of copies ($\theta = 1$)}, title style={font=\small, yshift=1.05cm},
+    label style={font=\small}, tick label style={font=\footnotesize},
+    legend style={at={(0.5,1.04)}, anchor=south, legend columns=2, font=\scriptsize, fill=white, draw=gray!50, column sep=2pt, inner sep=2pt},
+]
+\addplot[cRed, very thick] table[x=t, y=h] {data_fig2_th1_driver.dat};
+\addlegendentry{Driver ($-0.10$)}
+\addplot[cGreen, very thick] table[x=t, y=h] {data_fig2_th1_neutral.dat};
+\addlegendentry{Neutral ($0$)}
+\addplot[cBlue, very thick] table[x=t, y=h] {data_fig2_th1_del.dat};
+\addlegendentry{Deleterious ($+0.10$)}
+\end{axis}
+\end{tikzpicture}
+\par\bigskip
+\newpage
+\textbf{Figure 3. Mutation and lesion frequencies in the full model}\par\medskip
+\begin{tikzpicture}
+\begin{axis}[
+    name=ax3a, width=0.43\textwidth, height=5.7cm,
+    xlabel={Mutant loss rate $\lambda_M$}, ylabel={Excess vs.\ reference (\%)},
+    xmin=-0.15, xmax=0.15, xtick={-0.15,-0.10,-0.05,0,0.05,0.10,0.15},
+    scaled x ticks=false, xticklabel style={/pgf/number format/fixed, /pgf/number format/precision=2},
+    ymin=0, ymax=55, grid=major, grid style={dashed, gray!25},
+    title={\textbf{A.} Schedule penalties ($U{=}0.01$, $\theta{=}0$)}, title style={font=\small, yshift=1.15cm},
+    label style={font=\small}, tick label style={font=\scriptsize},
+    legend style={at={(0.5,1.04)}, anchor=south, legend columns=3, font=\scriptsize, fill=white, draw=gray!50, column sep=2pt, inner sep=2pt},
+]
+\addplot[black, thin, dashed, forget plot] coordinates {(0,0) (0,55)};
+\addplot[cRed, very thick, mark=*, mark size=1.3pt] table[x=lamM, y=early] {data_fig3a_sweep.dat};
+\addlegendentry{Early}
+\addplot[cGreen, very thick, mark=square*, mark size=1.2pt] table[x=lamM, y=cent] {data_fig3a_sweep.dat};
+\addlegendentry{Centered}
+\addplot[cBlue, very thick, mark=triangle*, mark size=1.5pt] table[x=lamM, y=late] {data_fig3a_sweep.dat};
+\addlegendentry{Late}
+\addplot[cOrange, thick, densely dashdotted] table[x=lamM, y=const] {data_fig3a_sweep.dat};
+\addlegendentry{Constant}
+\addplot[cGray, very thick, densely dashed] table[x=lamM, y=term] {data_fig3a_sweep.dat};
+\addlegendentry{Terminal}
+\addplot[cPurple, thick] table[x=lamM, y=old] {data_fig3a_sweep.dat};
+\addlegendentry{Instant copy}
+\end{axis}
+\begin{axis}[
+    at={(ax3a.east)}, anchor=west, xshift=2.15cm, name=ax3b, width=0.41\textwidth, height=5.7cm,
+    xlabel={Start $s$ of pulse $[s, s{+}10]$},
+    ylabel={Driver mutants / $10^4$ cells}, y label style={color=cRed}, y tick label style={color=cRed},
+    axis y line*=left, xmin=0, xmax=10, ymin=350, ymax=480,
+    grid=major, grid style={dashed, gray!25},
+    title={\textbf{B.} Single-sample conflict ($\lambda_M{=}-0.10$)}, title style={font=\small, yshift=1.15cm},
+    label style={font=\small}, tick label style={font=\scriptsize},
+]
+\addplot[cRed, very thick, mark=*, mark size=1.3pt] table[x=start, y=mut] {data_fig3b_trade.dat};
+\label{plot:mut}
+\end{axis}
+\begin{axis}[
+    at={(ax3b.south west)}, anchor=south west, width=0.41\textwidth, height=5.7cm,
+    axis y line*=right, axis x line=none,
+    ylabel={Cells with lesions / $10^4$ cells}, y label style={color=cBlue}, y tick label style={color=cBlue},
+    xmin=0, xmax=10, ymin=380, ymax=730,
+    label style={font=\small}, tick label style={font=\scriptsize},
+    legend style={at={(0.5,1.04)}, anchor=south, legend columns=1, font=\scriptsize, fill=white, draw=gray!50, inner sep=2pt},
+]
+\addlegendimage{/pgfplots/refstyle=plot:mut}\addlegendentry{Driver mutants (left axis)}
+\addplot[cBlue, very thick, densely dashed, mark=square*, mark size=1.2pt] table[x=start, y=lesions] {data_fig3b_trade.dat};
+\addlegendentry{Any lesion (right axis)}
+\end{axis}
+\end{tikzpicture}
+\par\bigskip
+\textbf{Figure B1. Association between lesions at equilibrium}\par\medskip
+\begin{tikzpicture}
+\begin{axis}[
+    name=ax1,
+    width=0.45\textwidth,
+    height=5.7cm,
+    xlabel={Dimensionless repair rate $\hat\nu = \nu/\varepsilon$},
+    ylabel={Scaled LD, $\Cov(X_1,X_2)/U^2$},
+    xmin=0, xmax=1,
+    ymin=-0.16, ymax=0.11,
+    grid=major,
+    grid style={dashed, gray!25},
+    title={\textbf{A.} Same-chromosome vs.\ unlinked LD},
+    title style={font=\small},
+    label style={font=\small},
+    tick label style={font=\footnotesize},
+    legend style={at={(0.98,0.04)}, anchor=south east, font=\scriptsize, fill=white, fill opacity=0.9, draw=gray!50},
+]
+% Sign-split window shading
+\fill[cOrange!18] (axis cs:0.3280,-0.16) rectangle (axis cs:0.4099,0.11);
+\addplot[black, thin, dashed, forget plot] coordinates {(0,0) (1,0)};
+\addplot[cBlue, very thick] table[x=hn, y=cov_l] {data_ld_analytic.dat};
+\addlegendentry{Same chromosome (analytic)}
+\addplot[cRed, very thick] table[x=hn, y=cov_u] {data_ld_analytic.dat};
+\addlegendentry{Unlinked (analytic)}
+\addplot[cBlue, only marks, mark=o, mark size=1.8pt, thick] table[x=hn, y=cov_l] {data_ld_nonlinear.dat};
+\addlegendentry{Same chr.\ (ODE, $U{=}0.01$)}
+\addplot[cRed, only marks, mark=square, mark size=1.6pt, thick] table[x=hn, y=cov_u] {data_ld_nonlinear.dat};
+\addlegendentry{Unlinked (ODE, $U{=}0.01$)}
+\node[font=\scriptsize, text=cOrange!80!black, align=center] at (axis cs:0.369,0.082) {sign\\split};
+\end{axis}
+
+\begin{axis}[
+    at={(ax1.east)}, anchor=west, xshift=2.0cm,
+    width=0.45\textwidth,
+    height=5.7cm,
+    xlabel={Dimensionless repair rate $\hat\nu = \nu/\varepsilon$},
+    ylabel={Phase LD, $(2 f_{2,\bullet} - p_1^2)/U^2$},
+    xmin=0, xmax=1,
+    ymin=-0.48, ymax=0.32,
+    grid=major,
+    grid style={dashed, gray!25},
+    title={\textbf{B.} \emph{Cis} vs.\ \emph{trans} decomposition},
+    title style={font=\small},
+    label style={font=\small},
+    tick label style={font=\footnotesize},
+    legend style={at={(0.98,0.04)}, anchor=south east, font=\scriptsize, fill=white, fill opacity=0.9, draw=gray!50},
+]
+\addplot[black, thin, dashed, forget plot] coordinates {(0,0) (1,0)};
+\addplot[cGreen, very thick] table[x=hn, y=cov_cis] {data_ld_analytic.dat};
+\addlegendentry{\emph{Cis} (same strand)}
+\addplot[cPurple, very thick] table[x=hn, y=cov_trans] {data_ld_analytic.dat};
+\addlegendentry{\emph{Trans} (opposite strands)}
+\addplot[cGreen, only marks, mark=o, mark size=1.8pt, thick, forget plot] table[x=hn, y=cov_cis] {data_ld_nonlinear.dat};
+\addplot[cPurple, only marks, mark=square, mark size=1.6pt, thick, forget plot] table[x=hn, y=cov_trans] {data_ld_nonlinear.dat};
+\end{axis}
+\end{tikzpicture}
+\par\bigskip
+\newpage
+\textbf{Table 1. Cells per 10,000 at sampling}\par\medskip
+$L_T$ counts cells carrying lesions and $M_T$ counts mutant cells.\\
+Excess is the percent increase in $M_T$ relative to the reference.\par\bigskip
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}llrrr@{\qquad}rrr@{}}
+\toprule
+& & \multicolumn{3}{c}{$\theta=0$} & \multicolumn{3}{c}{$\theta=1$}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+$\lambda_M$ & Schedule & $L_T$ & $M_T$ & Excess (\%) & $L_T$ & $M_T$ & Excess (\%)\\
+\midrule
+\input{table_rows.tex}
+\end{tabular}
+\end{center}
+\end{document}
